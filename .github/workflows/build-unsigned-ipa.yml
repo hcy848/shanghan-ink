@@ -1,0 +1,68 @@
+name: Build ShanghanInk unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+
+      - name: Build unsigned
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ShanghanInk.xcodeproj \
+            -scheme ShanghanInk \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log
+
+      - name: Package unsigned IPA
+        if: success()
+        run: |
+          set -euo pipefail
+          APP="build/Build/Products/Release-iphoneos/ShanghanInk.app"
+          test -d "$APP"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleExecutable string ShanghanInk" "$APP/Info.plist" 2>/dev/null || true
+          EXEC=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$APP/Info.plist" 2>/dev/null || true)
+          echo "CFBundleExecutable=$EXEC"
+          test -n "$EXEC"
+          test -f "$APP/index.html"
+          mkdir -p ipa/Payload
+          cp -R "$APP" ipa/Payload/
+          (cd ipa && /usr/bin/zip -qry ../ShanghanInk-unsigned.ipa Payload)
+
+      - name: Upload log always
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShanghanInk-build-log
+          path: build.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload IPA
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShanghanInk-unsigned-ipa
+          path: ShanghanInk-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
