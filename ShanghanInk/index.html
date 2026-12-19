@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f5f0e6">
-<title>伤寒论 · 随身题册</title>
+<title>伤寒背书 · 伤寒杂病论</title>
 <style>
 :root {color-scheme:light;--paper:#f5f0e6;--outside:#e7dfd0;--ink:#211e1a;--muted:#6f6759;--line:#d7cdb8;--surface:#ece5d6;--press:#e0d7c3;--solid:#2b2620;--on-solid:#f7f2e7;--track:#ded5c2;--shadow:#3a2f1a12}
 :root[data-theme="dark"] {color-scheme:dark;--paper:#1c1a17;--outside:#121110;--ink:#ece5d6;--muted:#9c9484;--line:#3a352c;--surface:#26231e;--press:#322e27;--solid:#e6dece;--on-solid:#1c1a17;--track:#3a352c;--shadow:#0005}
@@ -201,20 +201,30 @@ dialog form {display:flex;gap:8px;justify-content:flex-end}
 #dock-home button { flex-direction:column; gap:3px; min-height:54px; font-size:12px; padding:5px 2px; }
 #dock-home .icon { width:20px; height:20px; }
 @media(max-width:350px) { #dock-home button { font-size:11px; } }
+
+/* === 伤寒杂病论 · 古典题词装饰（不影响题干/选项与功能） === */
+.classic-quote { margin:14px 0 0; padding:9px 12px; border-left:3px solid var(--seal); background:var(--seal-soft); font-family:"Songti SC","Noto Serif CJK SC",SimSun,serif; font-size:14px; line-height:1.75; color:var(--ink); letter-spacing:.02em; }
+.classic-quote cite { display:block; margin-top:5px; font-style:normal; font-size:11px; letter-spacing:.06em; color:var(--muted); }
+.meridian-band { display:flex; justify-content:space-between; gap:4px; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+.meridian-band span { font-family:"Songti SC","Noto Serif CJK SC",SimSun,serif; font-size:13px; letter-spacing:.08em; color:var(--muted); }
+.meridian-band span::after { content:"·"; margin-left:4px; color:var(--seal); }
+.meridian-band span:last-child::after { content:none; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="mast">
-    <button class="wordmark" id="home-button" type="button" aria-label="伤寒论题册首页"><span aria-hidden="true" class="mark">伤</span>随身题册</button>
+    <button class="wordmark" id="home-button" type="button" aria-label="伤寒背书首页"><span aria-hidden="true" class="mark">伤</span>伤寒背书</button>
     <button id="theme-button" class="theme" type="button"></button>
   </header>
   <main>
     <section id="home" aria-labelledby="home-title">
       <div class="hero">
-        <div class="eyebrow">六经辨证 · 习题</div>
-        <h1 id="home-title" tabindex="-1">伤寒论</h1>
-        <p>从条文入手，练习辨证与方证。</p>
+        <div class="eyebrow">汉 · 张仲景 · 伤寒杂病论</div>
+        <h1 id="home-title" tabindex="-1">伤寒背书</h1>
+        <p>六经辨证，方证相应。循条文而入，习辨证之法。</p>
+        <blockquote class="classic-quote">太阳之为病，脉浮，头项强痛而恶寒。<cite>——《伤寒论·辨太阳病脉证并治》</cite></blockquote>
+        <div class="meridian-band" aria-label="六经"><span>太阳</span><span>阳明</span><span>少阳</span><span>太阴</span><span>少阴</span><span>厥阴</span></div>
       </div>
       <button class="entry primary continue-card" type="button" data-mode="quick" id="continue-button">
         <span class="entry-icon" data-icon="bolt"></span>

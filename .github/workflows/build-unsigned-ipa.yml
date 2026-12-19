@@ -1,4 +1,4 @@
-name: Build ShanghanInk unsigned IPA
+name: Build ShanghanInk iPhone17 iOS27 unsigned IPA
 
 on:
   workflow_dispatch:
@@ -16,10 +16,26 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Show toolchain
+      - name: Select latest Xcode (iOS 27 SDK)
         run: |
+          echo "=== 可用 Xcode ==="
+          ls -d /Applications/Xcode*.app 2>/dev/null || true
+          # 选版本号最高的 Xcode
+          BEST=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)
+          echo "选用: $BEST"
+          if [ -n "$BEST" ]; then sudo xcode-select -s "$BEST/Contents/Developer"; fi
           sw_vers
           xcodebuild -version
+          SDKVER=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "iOS SDK: $SDKVER"
+          # 部署目标取 27.0 与 SDK 版本的较小值，避免 SDK 不支持 27
+          if [ "$(printf '27.0\n%s\n' "$SDKVER" | sort -V | head -1)" = "27.0" ]; then
+            DEPLOY=27.0
+          else
+            DEPLOY="$SDKVER"
+          fi
+          echo "DEPLOY_TARGET=$DEPLOY" >> $GITHUB_ENV
+          echo "最终部署目标: $DEPLOY"
 
       - name: Build unsigned
         run: |
@@ -31,6 +47,7 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
+            IPHONEOS_DEPLOYMENT_TARGET="$DEPLOY_TARGET" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build 2>&1 | tee build.log
 
@@ -47,7 +64,7 @@ jobs:
           test -f "$APP/index.html"
           mkdir -p ipa/Payload
           cp -R "$APP" ipa/Payload/
-          (cd ipa && /usr/bin/zip -qry ../ShanghanInk-unsigned.ipa Payload)
+          (cd ipa && /usr/bin/zip -qry ../ShanghanInk-iPhone17-iOS27-unsigned.ipa Payload)
 
       - name: Upload log always
         if: always()
@@ -63,6 +80,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ShanghanInk-unsigned-ipa
-          path: ShanghanInk-unsigned.ipa
+          path: ShanghanInk-iPhone17-iOS27-unsigned.ipa
           if-no-files-found: error
           retention-days: 14
